@@ -1,0 +1,76 @@
+Code That directly pest into your Google-Sheet App script
+instruction how [open g-sheet select 1. Extension > 2. Select Appscript > write the belod code full >
+3. Add your own google sheet url (example: 1LIUbMWsNIMFWJyJI13EJSNraYMRHZR7FKm94wVJJhvg) 4. Your Sheet name should be Sheet1 >
+5. Click On Deploy 6. Click on New Deployment 7. Select Me( and your gmail) 8. select anyone 
+9. click Done 10. Then Give Access it's automaticall open when submit
+then there are two links Save that links on Note Pad and the URL link you have to pest into your Script code Done]
+
+function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.openById("1LIUbMWsNIMFWJyJI13EJSNraYMRHZR7FKm94wVJJsZ8");
+    var sheet = ss.getSheetByName("Sheet1");
+
+    if (!e || !e.parameter) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ result: "error", message: "No POST data" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var data = e.parameter;
+    
+    // Add data to sheet with timestamp
+    sheet.appendRow([new Date(), data.name, data.email, data.contact]);
+
+    // Return success response with proper CORS headers
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: "success", message: "Data saved successfully" }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (error) {
+    // Return error response
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: "error", message: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// Handle preflight OPTIONS requests
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ result: "success", message: "GET request received" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.openById("1LIUbMWsNIMFWJyJI13EJSNraYMRHZR7FKm94wVJJsZ8");
+    var sheet = ss.getSheetByName("Sheet1");
+
+    if (!e || !e.parameter) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ result: "error", message: "No POST data" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var data = e.parameter;
+    
+    // Add data to sheet with timestamp
+    sheet.appendRow([new Date(), data.name, data.email, data.contact]);
+
+    // Return success response with proper CORS headers
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: "success", message: "Data saved successfully" }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (error) {
+    // Return error response
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: "error", message: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// Handle preflight OPTIONS requests
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ result: "success", message: "GET request received" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}

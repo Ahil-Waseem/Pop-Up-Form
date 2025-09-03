@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pop Up Form</title>
+    <style>
+/* POP UP Form CSS START */
+    /* Overlay Popup */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100%; width: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .overlay form {
+      background: #FAF2e0;
+      border-radius: 0 30px;
+      padding: 40px;
+      width: 350px;
+      color: #6a0f18;
+      text-align: center;
+      position: relative;
+      box-shadow: -1px -1px 8px rgba(0,0,0,0.5);
+    }
+
+    .overlay form::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      left: 50px;
+      border-style: solid;
+      border-width: 0px 30px 30px;
+      border-color: #6a0f18 transparent;
+    }
+
+    .overlay h3 {
+      background: #6a0f18;
+      color: #fff;
+      padding: 10px;
+      border-radius: 0 0 10px;
+      margin-bottom: 10px;
+      box-shadow: -1px -1px 5px gray;
+    }
+
+    .overlay label {
+      display: block;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .overlay input,
+    .overlay textarea {
+      width: calc(100% - 40px);
+      padding: 10px 20px;
+      margin: 10px 0;
+      border: 2px solid #6a0f18;
+      border-radius: 0 20px;
+      background: none;
+      color: #6a0f18;
+      font-size: 18px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .overlay textarea {
+      resize: none;
+      /* height: 40px; */
+    }
+
+    .overlay input:focus,
+    .overlay textarea:focus {
+      outline: none;
+      border-radius: 0;
+    }
+
+    .overlay button {
+      margin-top: 15px;
+      background: #6a0f18;
+      color: #fff;
+      border: none;
+      padding: 10px 30px;
+      cursor: pointer;
+      font-size: 18px;
+      font-family: inherit;
+      border-radius: 0 20px;
+      transition: all 0.3s ease;
+    }
+
+    /* .overlay button:hover {
+      background: #FAF2e0;
+      color: #fff;
+    } */
+
+    /* Close button */
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #6a0f18;
+    }
+
+    /* Thank You Message */
+    .thank-you {
+      display: none;
+      text-align: center;
+      font-size: 20px;
+      color: #6a0f18;
+    }
+
+/* POP UP FORM CSS END */
+
+    </style>
+</head>
+<body>
+      <div class="overlay" id="contactOverlay">
+    <form id="contactForm">
+      <span class="close-btn" id="closeBtn">&times;</span>
+      <h3>Contact Us</h3>
+
+      <div class="form-content">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="contact">Contact</label>
+        <input type="tel" id="contact" name="contact" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit number">
+
+        <button type="submit">Send</button>
+      </div>
+
+      <div class="thank-you" id="thankYouMsg">
+        ✅ Thank you! Your message has been sent.
+      </div>
+    </form>
+  </div>
+  <script>
+    // POP UP FORM AND G-SHEET
+const overlay = document.getElementById("contactOverlay");
+const closeBtn = document.getElementById("closeBtn");
+const form = document.getElementById("contactForm");
+const formContent = document.querySelector(".form-content");
+const thankYouMsg = document.getElementById("thankYouMsg");
+
+// Show popup after 3 seconds
+setTimeout(() => {
+  overlay.style.display = "flex";
+}, 3000);
+
+// Close popup
+closeBtn.addEventListener("click", () => {
+  overlay.style.display = "none";
+});
+
+// Close popup when clicking outside
+overlay.addEventListener("click", (e) => {
+  if (e.target === overlay) {
+    overlay.style.display = "none";
+  }
+});
+
+// Replace with your Google Apps Script URL
+const scriptURL =
+ // "https://script.google.com/macros/s/AKfycbyMctDtdhFnpmbAGRbZzVJB0L9APuUsBdNYPaiqzu9qT1sSPMz41axJW5w-AqzpwEmf/exec";
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  // Get form data
+  const formData = new FormData(form);
+
+  // Create button loading state
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const originalText = submitBtn.textContent;
+  submitBtn.textContent = "Sending...";
+  submitBtn.disabled = true;
+
+  try {
+    console.log("Submitting form data...");
+
+    const response = await fetch(scriptURL, {
+      method: "POST",
+      body: formData,
+      redirect: "follow",
+    });
+
+    console.log("Response status:", response.status);
+    console.log("Response headers:", response.headers);
+
+    // Check if response is ok
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // Get response text first
+    const responseText = await response.text();
+    console.log("Response text:", responseText);
+
+    // Try to parse as JSON
+    let result;
+    try {
+      result = JSON.parse(responseText);
+    } catch (parseError) {
+      console.error("Failed to parse JSON:", parseError);
+      // If JSON parsing fails, check if submission was successful based on response
+      if (responseText.includes("success") || response.status === 200) {
+        result = { result: "success" };
+      } else {
+        throw new Error("Invalid response format");
+      }
+    }
+
+    console.log("Parsed result:", result);
+
+    // Handle success
+    if (result.result === "success") {
+      console.log("Form submitted successfully!");
+
+      // Hide form content and show thank you message
+      formContent.style.display = "none";
+      thankYouMsg.style.display = "block";
+
+      // Auto-close after 3 seconds and reset form
+      setTimeout(() => {
+        overlay.style.display = "none";
+
+        // Reset form after a short delay
+        setTimeout(() => {
+          formContent.style.display = "block";
+          thankYouMsg.style.display = "none";
+          form.reset();
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+        }, 500);
+      }, 3000);
+    } else {
+      // Handle server-side errors
+      throw new Error(result.message || "Submission failed");
+    }
+  } catch (error) {
+    console.error("Submission error:", error);
+
+    // Reset button state
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+
+    // Show user-friendly error message
+    alert(
+      "Sorry, there was an error submitting your form. Please try again or contact us directly."
+    );
+
+    // For debugging - remove in production
+    console.log("Full error details:", error);
+  }
+});
+
+// Close popup with Escape key
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && overlay.style.display === "flex") {
+    overlay.style.display = "none";
+  }
+});
+
+  </script>
+</body>
+</html>
